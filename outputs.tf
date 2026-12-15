@@ -40,3 +40,18 @@ output "private_endpoint_ids" {
 output "private_dns_zone_ids" {
   value = module.private_link.zone_ids
 }
+
+output "private_link_checks" {
+  description = "Service hosts and expected subnet ranges for scripts/verify_private_link.py."
+  value = {
+    registry = {
+      cidr  = module.network.subnet_cidrs.registry
+      login = module.services.login_server
+      data  = module.services.data_endpoint_host_names
+    }
+    vault = {
+      cidr = module.network.subnet_cidrs.vault
+      host = trimsuffix(trimprefix(module.services.vault_uri, "https://"), "/")
+    }
+  }
+}

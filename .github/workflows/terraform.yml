@@ -34,3 +34,4 @@ jobs:
       - run: terraform init -backend=false -lockfile=readonly
       - run: terraform validate -no-color
       - run: terraform test -no-color
+      - run: python3 -m unittest discover -s tests -p 'test_*.py' -v

@@ -33,3 +33,8 @@ id_ed25519*
 .idea/
 .vscode/
 .DS_Store
+
+# Local connectivity diagnostics
+__pycache__/
+*.pyc
+private-link-checks.json
