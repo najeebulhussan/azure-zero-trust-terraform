@@ -19,6 +19,21 @@ run "bind_endpoints_and_zones" {
     }
   }
 
+  # AzureRM validates resource IDs even when the provider is mocked.
+  override_resource {
+    target = azurerm_private_dns_zone.this["registry"]
+    values = {
+      id = "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg-test/providers/Microsoft.Network/privateDnsZones/privatelink.azurecr.io"
+    }
+  }
+
+  override_resource {
+    target = azurerm_private_dns_zone.this["vault"]
+    values = {
+      id = "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg-test/providers/Microsoft.Network/privateDnsZones/privatelink.vaultcore.azure.net"
+    }
+  }
+
   assert {
     condition = (
       azurerm_private_dns_zone.this["registry"].name == "privatelink.azurecr.io" &&
