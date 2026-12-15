@@ -1,0 +1,35 @@
+# Local provider cache, state, plans and variable values
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfplan.*
+*.plan
+tfplan
+*.tfvars
+*.tfvars.json
+*.auto.tfvars*
+*.tftest.json
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
+terraform.log
+.terraform.tfstate.lock.info
+
+# Local credentials and editor files
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+id_rsa*
+id_ed25519*
+.azure/
+.idea/
+.vscode/
+.DS_Store
