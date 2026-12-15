@@ -1,0 +1,29 @@
+name: Azure Terraform plan review
+author: Najeeb Hussan
+description: Check Azure configuration changes locally on the runner using 14 controls and a redacted job summary.
+branding:
+  icon: shield
+  color: blue
+inputs:
+  plan-json:
+    description: Path to a Terraform show -json plan on this runner
+    required: true
+outputs:
+  verdict:
+    description: PASS, BLOCK, REVIEW or INVALID
+    value: ${{ steps.gate.outputs.verdict }}
+  violations:
+    description: Number of controls that failed
+    value: ${{ steps.gate.outputs.violations }}
+  covered:
+    description: Number of supported resources evaluated
+    value: ${{ steps.gate.outputs.covered }}
+runs:
+  using: composite
+  steps:
+    - id: gate
+      shell: bash
+      env:
+        REVIEW_PLAN_PATH: ${{ inputs.plan-json }}
+        ACTION_DIRECTORY: ${{ github.action_path }}
+      run: node "$ACTION_DIRECTORY/review/action.mjs"
