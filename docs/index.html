@@ -1,114 +1,197 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="dark">
-  <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' https://api.fontshare.com; font-src https://cdn.fontshare.com; img-src 'self' data: blob:; connect-src 'none'">
-  <title>Apply or Block? • Azure Terraform Challenge</title>
-  <meta name="description" content="Five Azure Terraform diffs. Would you approve the change? Get instant feedback and challenge a teammate.">
-  <meta property="og:title" content="Apply or Block? · Azure Terraform Challenge">
-  <meta property="og:description" content="You’re the last reviewer before production. Can you make five correct calls?">
-  <meta property="og:type" content="website">
-  <meta property="og:image" content="https://najeebulhussan.github.io/azure-zero-trust-terraform/preview.png">
-  <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="logo.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="challenge.css">
-  <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@500,700,800&amp;display=swap" media="all">
-  <script async src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" integrity="sha384-HOvlOYPIs/zjoIkWUGXkVmXsjr8GuZLV+Q+rcPwmJOVZVpvTSXQChiN4t9Euv9Vc" crossorigin="anonymous"></script>
-  <script async src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" integrity="sha384-P8VzCVnT9NBUkMrpcIZrJbA7EBjJvh/fJS6PmP+4nLIM284DtsImIv8D0fFjIkeh" crossorigin="anonymous"></script>
-  <script type="module" src="challenge.mjs"></script>
-</head>
-<body>
-  <nav aria-label="Main">
-    <a class="brand" href="./"><img src="logo.svg" alt="" width="33" height="33">Azure Zero Trust</a>
-    <div class="links">
-      <a href="#local" class="localLink">Local CLI</a>
-      <button id="help" aria-haspopup="dialog">How to play</button>
-      <a class="repo" href="https://github.com/najeebulhussan/azure-zero-trust-terraform"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/></svg>GitHub<span aria-hidden="true">↗</span></a>
-    </div>
-  </nav>
-  <main>
-    <div class="hero">
-      <h1 class="max-w-5xl"><span>Apply</span> or <span>Block?</span></h1>
-      <p>Five Azure Terraform changes. You’re the last reviewer before production.</p>
-    </div>
-    <noscript>Enable JavaScript to play the challenge. All examples are synthetic.</noscript>
-    <section class="game" id="game" aria-label="Terraform review challenge" hidden>
-      <div class="scoreline"><span id="round"></span><div class="track" aria-hidden="true"></div><span id="score"></span></div>
-      <div class="frame">
-        <article id="review">
-          <div class="resource">
-            <div id="icon" aria-hidden="true"></div>
-            <div><div id="kind"></div><h2 id="change" tabindex="-1"></h2></div>
-          </div>
-          <div class="file">
-            <div class="meta">
-              <span class="filename"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m4 3 6 3v7l-6-3zm8 4 6 3v7l-6-3zm0 9 6 3v4l-6-3zm8-6 3-2v7l-3 2z" fill="currentColor" stroke="none"/></svg>main.tf</span>
-              <span id="type"></span>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' https://api.fontshare.com; font-src https://cdn.fontshare.com; img-src 'self' data: blob:; connect-src 'none'"
+    />
+    <title>Apply or Block? • Azure Terraform Challenge</title>
+    <meta
+      name="description"
+      content="Five Azure Terraform diffs. Would you approve the change? Get instant feedback and challenge a teammate."
+    />
+    <meta property="og:title" content="Apply or Block? · Azure Terraform Challenge" />
+    <meta
+      property="og:description"
+      content="You’re the last reviewer before production. Can you make five correct calls?"
+    />
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:image"
+      content="https://najeebulhussan.github.io/azure-zero-trust-terraform/preview.png"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="logo.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="challenge.css" />
+    <link
+      rel="stylesheet"
+      href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@500,700,800&amp;display=swap"
+      media="all"
+    />
+    <script
+      async
+      src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"
+      integrity="sha384-HOvlOYPIs/zjoIkWUGXkVmXsjr8GuZLV+Q+rcPwmJOVZVpvTSXQChiN4t9Euv9Vc"
+      crossorigin="anonymous"
+    ></script>
+    <script
+      async
+      src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"
+      integrity="sha384-P8VzCVnT9NBUkMrpcIZrJbA7EBjJvh/fJS6PmP+4nLIM284DtsImIv8D0fFjIkeh"
+      crossorigin="anonymous"
+    ></script>
+    <script type="module" src="challenge.mjs"></script>
+  </head>
+  <body>
+    <nav aria-label="Main">
+      <a class="brand" href="./"><img src="logo.svg" alt="" width="33" height="33" />Azure Zero Trust</a>
+      <div class="links">
+        <a href="#local" class="localLink">Local CLI</a>
+        <button id="help" aria-haspopup="dialog">How to play</button>
+        <a class="repo" href="https://github.com/najeebulhussan/azure-zero-trust-terraform"
+          ><svg aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" /></svg
+          >GitHub<span aria-hidden="true">↗</span></a
+        >
+      </div>
+    </nav>
+    <main>
+      <div class="hero">
+        <h1 class="max-w-5xl"><span>Apply</span> or <span>Block?</span></h1>
+        <p>Five Azure Terraform changes. You’re the last reviewer before production.</p>
+      </div>
+      <noscript>Enable JavaScript to play the challenge. All examples are synthetic.</noscript>
+      <section class="game" id="game" aria-label="Terraform review challenge" hidden>
+        <div class="scoreline">
+          <span id="round"></span>
+          <div class="track" aria-hidden="true"></div>
+          <span id="score"></span>
+        </div>
+        <div class="frame">
+          <article id="review">
+            <div class="resource">
+              <div id="icon" aria-hidden="true"></div>
+              <div>
+                <div id="kind"></div>
+                <h2 id="change" tabindex="-1"></h2>
+              </div>
             </div>
-            <div id="diff" aria-label="Proposed configuration change"></div>
-          </div>
-          <div id="choices">
-            <button class="apply choice" data-choice="PASS"><span aria-hidden="true">✓</span> Apply <kbd>A</kbd></button>
-            <button class="block choice" data-choice="BLOCK"><span aria-hidden="true">×</span> Block <kbd>B</kbd></button>
-          </div>
-          <div id="feedback" hidden>
-            <div><h3 id="verdict" tabindex="-1"></h3><p id="explain"></p></div>
-            <button id="next" class="primary"></button>
-          </div>
-        </article>
-        <section id="summary" hidden>
-          <div class="final"><div><h2 id="outcome" tabindex="-1"></h2><p id="message"></p></div><div id="total"></div></div>
-          <div id="recap"></div>
-          <div class="actions">
-            <button id="share" class="primary">Copy challenge &amp; score</button>
-            <button id="save">Save scorecard</button>
-            <button id="again">New round ↻</button>
-          </div>
-          <p id="status" role="status"></p>
-          <textarea id="copyText" aria-label="Copy your challenge result" readonly hidden></textarea>
-        </section>
-      </div>
-      <div class="under"><span>Synthetic plans · No Azure account needed</span><button id="challenge">Copy challenge link <span aria-hidden="true">↗</span></button></div>
-      <div role="status" id="notice"></div>
-      <textarea hidden readonly id="linkText" aria-label="Copy the challenge URL"></textarea>
-    </section>
-    <section class="local grid-flow-dense" id="local" aria-labelledby="cliTitle">
-      <div class="intro">
-        <h2 id="cliTitle">Use the checks on your own plan.</h2>
-        <p>Run the same rules locally with Node.js 20 or later. Your plan stays on your machine.</p>
-        <a href="https://github.com/najeebulhussan/azure-zero-trust-terraform/tree/main/review">Read the CLI guide ↗</a>
-      </div>
-      <div class="steps">
-        <details open><summary>Try a synthetic change</summary>
-          <p>From the cloned repository, run this command. A blocked change returns exit code 2.</p>
-          <code>node review/sample.mjs block | node review/cli.mjs</code>
-        </details>
-        <details><summary>Review a saved plan</summary>
-          <p>Pipe Terraform’s JSON directly to the local reviewer. Treat your plan as sensitive.</p>
-          <code>terraform show -json review.tfplan | node review/cli.mjs</code>
-        </details>
-        <details><summary>Understand the verdict</summary>
-          <p>Pass covers the checks that ran. Block means a policy failed. Review means a decision needs more evidence. Always review skipped resources, permissions and network paths separately.</p>
-        </details>
-      </div>
-    </section>
-  </main>
-  <footer><span>Azure Zero Trust Terraform</span><a href="https://github.com/najeebulhussan/azure-zero-trust-terraform">Explore the modules on GitHub ↗</a></footer>
-  <dialog id="guide" aria-labelledby="guideTitle">
-    <h2 id="guideTitle">How to play</h2>
-    <p>Review the highlighted edit under this project’s rules. A minus sign removes a line. A plus sign adds one.</p>
-    <p>Choose <strong>Apply</strong> (A) if the result meets the rules. Choose <strong>Block</strong> (B) if it breaks one. Press Enter to continue after each answer.</p>
-    <ul>
-      <li>Keep registries private. Disable shared admin, anonymous pulls and network bypass.</li>
-      <li>Use vault RBAC, private access and purge protection.</li>
-      <li>Require SSH keys, secure boot and a virtual TPM on Linux.</li>
-      <li>Enforce NSGs on private endpoints and disable default outbound access.</li>
-      <li>Restrict inbound SSH to a single private IPv4 host.</li>
-    </ul>
-    <p>Each correct call earns one point. Nothing is deployed. Edited excerpts omit unrelated settings.</p>
-    <form method="dialog"><button class="primary">Back to review</button></form>
-  </dialog>
-</body></html>
+            <div class="file">
+              <div class="meta">
+                <span class="filename"
+                  ><svg aria-hidden="true" viewBox="0 0 24 24">
+                    <path
+                      d="m4 3 6 3v7l-6-3zm8 4 6 3v7l-6-3zm0 9 6 3v4l-6-3zm8-6 3-2v7l-3 2z"
+                      fill="currentColor"
+                      stroke="none"
+                    /></svg
+                  >main.tf</span
+                >
+                <span id="type"></span>
+              </div>
+              <div id="diff" aria-label="Proposed configuration change"></div>
+            </div>
+            <div id="choices">
+              <button class="apply choice" data-choice="PASS">
+                <span aria-hidden="true">✓</span> Apply <kbd>A</kbd>
+              </button>
+              <button class="block choice" data-choice="BLOCK">
+                <span aria-hidden="true">×</span> Block <kbd>B</kbd>
+              </button>
+            </div>
+            <div id="feedback" hidden>
+              <div>
+                <h3 id="verdict" tabindex="-1"></h3>
+                <p id="explain"></p>
+              </div>
+              <button id="next" class="primary"></button>
+            </div>
+          </article>
+          <section id="summary" hidden>
+            <div class="final">
+              <div>
+                <h2 id="outcome" tabindex="-1"></h2>
+                <p id="message"></p>
+              </div>
+              <div id="total"></div>
+            </div>
+            <div id="recap"></div>
+            <div class="actions">
+              <button id="share" class="primary">Copy challenge &amp; score</button>
+              <button id="save">Save scorecard</button>
+              <button id="again">New round ↻</button>
+            </div>
+            <p id="status" role="status"></p>
+            <textarea id="copyText" aria-label="Copy your challenge result" readonly hidden></textarea>
+          </section>
+        </div>
+        <div class="under">
+          <span>Synthetic plans · No Azure account needed</span
+          ><button id="challenge">Copy challenge link <span aria-hidden="true">↗</span></button>
+        </div>
+        <div role="status" id="notice"></div>
+        <textarea hidden readonly id="linkText" aria-label="Copy the challenge URL"></textarea>
+      </section>
+      <section class="local grid-flow-dense" id="local" aria-labelledby="cliTitle">
+        <div class="intro">
+          <h2 id="cliTitle">Use the checks on your own plan.</h2>
+          <p>Run the same rules locally with Node.js 20 or later. Your plan stays on your machine.</p>
+          <a href="https://github.com/najeebulhussan/azure-zero-trust-terraform/tree/main/review"
+            >Read the CLI guide ↗</a
+          >
+        </div>
+        <div class="steps">
+          <details open>
+            <summary>Try a synthetic change</summary>
+            <p>From the cloned repository, run this command. A blocked change returns exit code 2.</p>
+            <code>node review/sample.mjs block | node review/cli.mjs</code>
+          </details>
+          <details>
+            <summary>Review a saved plan</summary>
+            <p>Pipe Terraform’s JSON directly to the local reviewer. Treat your plan as sensitive.</p>
+            <code>terraform show -json review.tfplan | node review/cli.mjs</code>
+          </details>
+          <details>
+            <summary>Understand the verdict</summary>
+            <p>
+              Pass covers the checks that ran. Block means a policy failed. Review means a decision needs
+              more evidence. Always review skipped resources, permissions and network paths separately.
+            </p>
+          </details>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <span>Azure Zero Trust Terraform</span
+      ><a href="https://github.com/najeebulhussan/azure-zero-trust-terraform"
+        >Explore the modules on GitHub ↗</a
+      >
+    </footer>
+    <dialog id="guide" aria-labelledby="guideTitle">
+      <h2 id="guideTitle">How to play</h2>
+      <p>
+        Review the highlighted edit under this project’s rules. A minus sign removes a line. A plus sign
+        adds one.
+      </p>
+      <p>
+        Choose <strong>Apply</strong> (A) if the result meets the rules. Choose
+        <strong>Block</strong> (B) if it breaks one. Press Enter to continue after each answer.
+      </p>
+      <ul>
+        <li>Keep registries private. Disable shared admin, anonymous pulls and network bypass.</li>
+        <li>Use vault RBAC, private access and purge protection.</li>
+        <li>Require SSH keys, secure boot and a virtual TPM on Linux.</li>
+        <li>Enforce NSGs on private endpoints and disable default outbound access.</li>
+        <li>Restrict inbound SSH to a single private IPv4 host.</li>
+      </ul>
+      <p>
+        Each correct call earns one point. Nothing is deployed. Edited excerpts omit unrelated settings.
+      </p>
+      <form method="dialog"><button class="primary">Back to review</button></form>
+    </dialog>
+  </body>
+</html>

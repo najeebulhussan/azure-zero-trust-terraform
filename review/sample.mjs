@@ -2,7 +2,7 @@
 import { cases } from "../docs/cases.mjs";
 
 const choice = process.argv[2] || "block";
-if (!["pass","block","review"].includes(choice)) {
+if (!["pass", "block", "review"].includes(choice)) {
   console.error("Usage: node review/sample.mjs [pass|block|review]");
   process.exitCode = 1;
 } else {

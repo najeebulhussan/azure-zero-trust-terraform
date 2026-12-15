@@ -1,0 +1,37 @@
+name: Suggest an Apply or Block case
+description: Propose a synthetic Azure Terraform review decision.
+title: "Challenge idea — "
+body:
+  - type: markdown
+    attributes:
+      value: Only use invented examples. Never attach Terraform plans, state, logs, credentials or customer details.
+  - type: input
+    id: resource
+    attributes:
+      label: Azure resource and field
+      placeholder: azurerm_linux_virtual_machine.secure_boot_enabled
+    validations:
+      required: true
+  - type: textarea
+    id: edit
+    attributes:
+      label: What single setting changes and why?
+      description: Give the old value, the new value and the fictional operator's intent.
+    validations:
+      required: true
+  - type: dropdown
+    id: decision
+    attributes:
+      label: What should the reviewer choose?
+      options:
+        - Apply
+        - Block
+    validations:
+      required: true
+  - type: textarea
+    id: reason
+    attributes:
+      label: What makes this a useful lesson?
+      description: Link to a relevant Azure or Terraform document if possible.
+    validations:
+      required: true
