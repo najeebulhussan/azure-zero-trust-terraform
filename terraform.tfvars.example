@@ -1,0 +1,17 @@
+# Copy to terraform.tfvars. Set TF_VAR_ssh_public_key separately from a .pub file.
+name      = "ztlab"
+location  = "eastus2"
+vnet_cidr = "10.42.0.0/16"
+
+# Empty options mean no data-plane roles. Names are stable Terraform keys.
+instances = {
+  app = {}
+  # worker = { size = "Standard_D2s_v5", acr_pull = true }
+}
+
+# Only with a private route from this external management host.
+# ssh_source_ipv4 = "10.99.0.5"
+
+tags = {
+  environment = "sandbox"
+}
