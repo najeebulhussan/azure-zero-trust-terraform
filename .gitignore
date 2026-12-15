@@ -38,3 +38,10 @@ id_ed25519*
 __pycache__/
 *.pyc
 private-link-checks.json
+
+# Unredacted Terraform JSON plans and local review output
+plan.json
+tfplan.json
+*.tfplan.json
+*.plan.json
+review-result.*
