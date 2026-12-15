@@ -2,23 +2,23 @@
 
 [![Terraform checks](https://github.com/najeebulhussan/azure-zero-trust-terraform/actions/workflows/terraform.yml/badge.svg?branch=main)](https://github.com/najeebulhussan/azure-zero-trust-terraform/actions/workflows/terraform.yml) [![MIT license](https://img.shields.io/badge/license-MIT-57dfb7)](LICENSE)
 
-**Would you approve this Terraform change?** Play five quick rounds, compare your calls with the project’s security rules and send a teammate the same challenge. No sign-in, data upload or Azure subscription needed.
+**Two plans. Three violations each. Would you approve the change?** [Compare the plans](https://najeebulhussan.github.io/azure-zero-trust-terraform/compare.html) to find the two new failures hidden by two fixes. Then try five quick review decisions and send a teammate the same challenge. Both demos use synthetic data and need no sign-in, uploads or Azure subscription.
 
 [![Play Apply or Block? Five Azure Terraform decisions](docs/preview.png)](https://najeebulhussan.github.io/azure-zero-trust-terraform/)
 
-**[Play Apply or Block?](https://najeebulhussan.github.io/azure-zero-trust-terraform/)** · [Use the GitHub Action](review/README.md#use-in-github-actions) · [Review a plan locally](review/) · [Deploy the modules](#plan-a-deployment) · [Verify Private Link](docs/operations.md#verify-private-link)
+**[Play Apply or Block?](https://najeebulhussan.github.io/azure-zero-trust-terraform/)** · [Compare two plans](review/README.md#compare-two-plans) · [Use the GitHub Action](review/README.md#use-in-github-actions) · [Deploy the modules](#plan-a-deployment) · [Verify Private Link](docs/operations.md#verify-private-link)
 
 ## Try the same checks in your terminal
 
-Node.js 20+ is enough for the reviewer. The sample intentionally blocks a change that would enable a shared registry administrator. Expect exit code 2.
+With Node.js 20+, generate an interactive report you can open offline. The sample deliberately returns exit code 2 (BLOCK) after writing the file.
 
 ```bash
 git clone https://github.com/najeebulhussan/azure-zero-trust-terraform.git
 cd azure-zero-trust-terraform
-node review/sample.mjs block | node review/cli.mjs
+node review/compare.mjs --demo --html > review-result.html
 ```
 
-For a saved plan, pipe Terraform’s output straight to the local reviewer. Plan JSON can contain secrets. Keep it off public sites and out of logs.
+Open `review-result.html` and select **New**. One change enables a shared registry administrator. The other widens SSH access. Expand either finding to see the rule and the entry’s position in each plan. [Compare your own plans locally](review/README.md#compare-two-plans) or pipe a single saved plan to the reviewer. Plan JSON can contain secrets. Keep it off public sites and out of logs.
 
 ```bash
 terraform show -json review.tfplan | node review/cli.mjs --markdown
@@ -55,6 +55,7 @@ From a clean checkout, use Terraform 1.17.3, Python 3.10+ and Node.js 20+. Initi
 
 ```bash
 node --test tests/*.test.mjs
+node review/build-demo.mjs --check
 terraform fmt -check -recursive
 terraform init -backend=false -lockfile=readonly
 terraform validate
@@ -62,7 +63,7 @@ terraform test
 python3 -m unittest discover -s tests -p 'test_*.py' -v
 ```
 
-[GitHub Actions](.github/workflows/terraform.yml) runs these checks, evaluates a Terraform-generated mock plan, and plays the challenge in Chrome at five screen sizes on pushes to main and pull requests. The workflow has read-only repository permissions and no Azure deployment step.
+[GitHub Actions](.github/workflows/terraform.yml) runs these checks, evaluates a Terraform-generated mock plan, and tests the challenge and offline report in Chrome at five screen sizes on pushes to main and pull requests. The workflow has read-only repository permissions and no Azure deployment step.
 
 ## Plan a deployment
 

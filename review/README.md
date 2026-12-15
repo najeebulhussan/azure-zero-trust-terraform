@@ -42,6 +42,44 @@ To read an existing JSON file, use `node review/cli.mjs --json /private/path/pla
 > [!WARNING]
 > Plan JSON can contain cleartext secrets. Never upload a plan to the public challenge, attach it to an issue or place it in a build artifact. Avoid shell tracing and command logging. The reviewer emits fixed rule descriptions, positions, known resource types, field names and counts. It omits raw values, file paths and addresses. Check even this limited report before sharing it.
 
+## Compare two plans
+
+[Try the interactive comparison](https://najeebulhussan.github.io/azure-zero-trust-terraform/compare.html). In **Mixed changes**, enabling Secure Boot and vault RBAC offsets two new failures. The violation count stays at three. Switch to **After fixes** or **Missing evidence** to see why a zero count can produce either PASS or REVIEW.
+
+For a local example, run `node review/compare.mjs --demo --html > review-result.html`. Open the file directly in your browser. The sample exits with code 2 because the candidate has violations.
+
+For your own review, use two trusted plans from the same workspace, provider configuration and planning scope. The comparison cannot verify that the inputs belong together. From the repository root, this Bash example stores the baseline JSON temporarily and streams the candidate. It preserves the decision's exit code.
+
+```bash
+(
+  set -eo pipefail
+  umask 077
+  tmpdir="$(mktemp -d)"
+  trap 'rm -f -- "$tmpdir/base.plan.json" && rmdir -- "$tmpdir"' EXIT
+  terraform show -json baseline.tfplan > "$tmpdir/base.plan.json"
+  terraform show -json candidate.tfplan |
+    node review/compare.mjs --html "$tmpdir/base.plan.json" - > review-result.html
+)
+```
+
+For existing JSON files, run `node review/compare.mjs base.plan.json candidate.plan.json` for plain text. Add one of `--markdown`, `--json` or `--html` to change the output format. Either path can be `-` to read one plan from standard input.
+
+### Read the results
+
+The comparison checks the planned end state of each resource. It matches supported resources by type, address and Terraform's deposed object key, using the candidate's `previous_address` for moves. Reordering entries has no effect. Duplicate or ambiguous matches produce an input error. Use the one-based positions to look up each entry in its original plan.
+
+| Finding | Meaning |
+| --- | --- |
+| New | A control now fails on a previously passing or newly added resource. |
+| Existing | The same control fails in both plans, even if the underlying value changed. |
+| Unverified | The candidate fails and the baseline value was unknown. |
+| Fixed | A known failure now passes on the matched resource. |
+| Review | Evidence is incomplete. Check missing or deleted resources, unknown values and gaps in plan coverage. |
+
+The [exit codes](#try-three-decisions) still apply. Any candidate failure blocks approval, including existing and unverified failures. A missing resource never earns a fix. Unchanged passes are omitted from the flow chart. Check skipped resources separately and verify actual network behavior after deployment.
+
+The HTML file works offline. It contains the entire set of findings, including rows hidden by filters. **Save JSON** and **Print / PDF** also include the full set. File paths, resource addresses and raw values stay out of the report. Counts, resource types and rule outcomes can still reveal sensitive information. Review the file before sharing.
+
 ## Use in GitHub Actions
 
 The [composite action](../action.yml) runs on a runner with Bash and Node.js 20+. It uses the supplied file path and writes a summary of up to 100 findings. It requires no additional repository token permissions. Generate your plan in a trusted job, with Terraform’s setup wrapper disabled. Keep untrusted pull requests separate from cloud credentials.
@@ -57,7 +95,7 @@ The example pins a tested commit. Replace `review.tfplan` with the path to your 
 
 - name: Check Azure controls
   id: azure-policy
-  uses: najeebulhussan/azure-zero-trust-terraform@22585c7f569a8c4e18b9b1bd0d0da6d38d5796aa
+  uses: najeebulhussan/azure-zero-trust-terraform@2aaf2574cbdd53a45669a0a2201f5129baf6e91e
   with:
     plan-json: ${{ runner.temp }}/azure-review.json
 
@@ -67,7 +105,22 @@ The example pins a tested commit. Replace `review.tfplan` with the path to your 
   run: rm -f -- "$RUNNER_TEMP/azure-review.json"
 ```
 
-The action fails on BLOCK, REVIEW and INVALID. Its outputs are `verdict`, `covered` and `violations`. An invalid input has no counts. Protect the binary plan and any logs separately. If you already have a trusted checkout of this project, you can stream the plan to the CLI without creating an extra file.
+The action fails on BLOCK, REVIEW and INVALID. Its outputs are `verdict`, `covered` and `violations`. An invalid input has no counts. Protect the binary plan and any logs separately.
+
+For a comparison, prepare a trusted baseline with `terraform show -json baseline.tfplan > "$RUNNER_TEMP/base.plan.json"` in the same preparation step. Add the baseline path to the cleanup step and replace the check step with the following one.
+
+```yaml
+- name: Compare Azure plans
+  id: azure-policy
+  uses: najeebulhussan/azure-zero-trust-terraform@2aaf2574cbdd53a45669a0a2201f5129baf6e91e
+  with:
+    baseline-json: ${{ runner.temp }}/base.plan.json
+    plan-json: ${{ runner.temp }}/azure-review.json
+```
+
+Comparison mode adds `new-violations`, `fixed` and `review-items`. The `covered` and `violations` counts refer to the candidate. Use the verdict to gate a job. A candidate with zero new violations can still fail.
+
+If you already have a trusted checkout of this project, you can stream a single plan to the CLI without creating an extra file.
 
 ```yaml
 - name: Review Azure controls

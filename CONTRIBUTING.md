@@ -16,8 +16,10 @@ From the repository root with Node.js 20+, Python 3.10+, Terraform and Chrome in
 
 ```bash
 node --test tests/*.test.mjs
+node review/build-demo.mjs --check
 npm ci --prefix tests/browser --ignore-scripts
 node tests/browser/play.mjs
+node tests/browser/compare.mjs
 python3 -m unittest discover -s tests -p 'test_*.py' -v
 terraform fmt -recursive -check
 terraform init -backend=false -lockfile=readonly
@@ -26,6 +28,8 @@ terraform test
 ```
 
 For a browser preview, serve only the public directory using `python3 -m http.server 8080 --bind 127.0.0.1 --directory docs` and open [localhost](http://127.0.0.1:8080). Anything committed under `docs/` is publicly available through GitHub Pages.
+
+Edit the [report templates](review/ui/) and [synthetic examples](review/examples.mjs) to change the [comparison demo](docs/compare.html). Regenerate it with `node review/build-demo.mjs` and include the generated file in the pull request. Never use a real plan to build the demo.
 
 ## Policy and infrastructure changes
 
