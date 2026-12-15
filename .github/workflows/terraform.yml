@@ -45,3 +45,7 @@ jobs:
         run: |
           set -o pipefail
           terraform test -filter=tests/stack.tftest.hcl -json -verbose | node tests/mock-plan.mjs
+      - name: Test the challenge in Chrome at five viewport sizes
+        run: |
+          npm ci --prefix tests/browser --ignore-scripts --no-audit --no-fund
+          node tests/browser/play.mjs

@@ -45,3 +45,5 @@ tfplan.json
 *.tfplan.json
 *.plan.json
 review-result.*
+
+node_modules/

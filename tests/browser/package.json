@@ -1,0 +1,9 @@
+{
+  "name": "azure-zero-trust-browser-tests",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "devDependencies": {
+    "playwright-core": "1.62.1"
+  }
+}
