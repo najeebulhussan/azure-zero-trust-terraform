@@ -10,19 +10,7 @@ Each VM has its own managed identity. A worker can pull images while a separate 
 
 ## Architecture
 
-```mermaid
-flowchart TD
-  subgraph vnet["Azure VNet · 10.42.0.0/16"]
-    vm["Ubuntu 24.04 VMs · workload NSG · 10.42.0.0/24"]
-    reg["Registry endpoint · NSG · 10.42.1.0/28"]
-    key["Vault endpoint · NSG · 10.42.1.16/28"]
-    vm -->|"TCP 443"| reg
-    vm -->|"TCP 443"| key
-  end
-  reg -->|"Private Link"| acr["ACR Premium"]
-  key -->|"Private Link"| kv["Key Vault"]
-  vm -.->|"DNS lookup"| dns["Two private DNS zones linked to VNet"]
-```
+![Azure network diagram showing the workload subnet, both private endpoints, registry and vault, and linked DNS zones](docs/architecture.svg)
 
 | Path | Default behavior |
 | --- | --- |

@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="494" viewBox="0 0 1120 494" role="img" aria-labelledby="title desc">
+  <title id="title">Azure private workload architecture</title>
+  <desc id="desc">Three private subnets, each with a deny-by-default network security group. The workload VMs can use TCP 443 to reach the registry and vault endpoints. Private Link connects them to Azure services. Two private DNS zones link to the VNet.</desc>
+  <defs>
+    <linearGradient id="base" x1="0%" x2="100%" y1="0%" y2="100%">
+      <stop stop-color="#0b1e35"/><stop offset="1" stop-color="#07111f"/>
+    </linearGradient>
+    <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.2" fill="#578fc1" opacity=".2"/>
+    </pattern>
+    <style>
+      text { font-family: Arial, Helvetica, sans-serif; fill: #f2f7ff; }
+      .label { font-size: 16px; font-weight: 700; letter-spacing: 1.4px; fill: #87cdff; }
+      .title { font-size: 23px; font-weight: 700; }
+      .sub { font-size: 18px; fill: #b9d0e6; }
+      .net { font-family: 'DejaVu Sans Mono', monospace; font-size: 18px; fill: #c4dbf1; }
+      .line { fill: none; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+      .card { fill: #122c46; stroke: #36618a; stroke-width: 1.5; }
+      .service { fill: #0b292e; stroke: #25786e; stroke-width: 1.5; }
+      .mint { fill: #6de6c6; }
+    </style>
+  </defs>
+  <rect width="1120" height="494" rx="20" fill="url(#base)"/>
+  <rect x="24" y="24" width="710" height="350" rx="16" fill="url(#dots)" stroke="#438aca" stroke-width="2"/>
+  <text class="label" x="50" y="61">AZURE VNET</text>
+  <text class="net" x="194" y="61">10.42.0.0/16</text>
+  <text class="sub" x="708" y="61" text-anchor="end">One NSG per subnet</text>
+  <text class="label mint" x="851" y="61">AZURE SERVICES</text>
+
+  <!-- Workload subnet and its only allowed outbound flows. -->
+  <rect class="card" x="49" y="113" width="237" height="198" rx="12"/>
+  <g class="line" stroke="#79c5ff" transform="translate(72 136)">
+    <rect x="0" y="0" width="44" height="32" rx="4"/>
+    <path d="M15 41h14m-7-8v8M9 10l6 6-6 6m13 0h11"/>
+  </g>
+  <text x="72" y="216" class="title">Linux VMs</text>
+  <text x="72" y="246" class="net">10.42.0.0/24</text>
+  <text x="72" y="280" class="sub">Managed identities</text>
+
+  <path class="line" stroke="#74c6ff" d="M286 212h60V146h62M346 212v66h62"/>
+  <path fill="#74c6ff" d="M402 139l12 7-12 7zM402 271l12 7-12 7z"/>
+  <rect fill="#0b1c31" x="294" y="192" width="104" height="39" rx="8"/>
+  <text x="346" y="218" text-anchor="middle" font-size="18" font-weight="bold">TCP 443</text>
+
+  <rect class="card" x="414" y="93" width="295" height="106" rx="12"/>
+  <text class="title" x="436" y="139">Registry endpoint</text>
+  <text class="net" x="436" y="171">10.42.1.0/28</text>
+  <rect class="card" x="414" y="225" width="295" height="106" rx="12"/>
+  <text class="title" x="436" y="271">Vault endpoint</text>
+  <text class="net" x="436" y="303">10.42.1.16/28</text>
+
+  <path class="line" stroke="#6de6c6" d="M709 146h137M709 278h137"/>
+  <path fill="#6de6c6" d="M839 139l12 7-12 7zM839 271l12 7-12 7z"/>
+  <text x="789" y="130" class="mint" font-size="17" text-anchor="middle">Private Link</text>
+  <text x="789" y="262" class="mint" font-size="17" text-anchor="middle">Private Link</text>
+
+  <rect class="service" x="851" y="93" width="245" height="106" rx="12"/>
+  <path class="line" stroke="#6de6c6" d="M873 130l18-10 18 10v21l-18 10-18-10zM873 130l18 10 18-10m-18 10v21"/>
+  <text class="title" x="925" y="140">ACR</text>
+  <text class="sub" x="925" y="169">Premium</text>
+  <rect class="service" x="851" y="225" width="245" height="106" rx="12"/>
+  <g class="line" stroke="#6de6c6">
+    <rect x="875" y="270" width="32" height="26" rx="4"/>
+    <path d="M881 270v-8a10 10 0 0 1 20 0v8m-10 10v6"/>
+  </g>
+  <text class="title" x="925" y="272">Key Vault</text>
+  <text class="sub" x="925" y="301">Azure RBAC</text>
+  <path d="M167 374v26" stroke="#7bb9ee" stroke-width="2" stroke-dasharray="5 4"/>
+  <rect x="24" y="400" width="1072" height="70" rx="12" fill="#10253b" stroke="#2d5073"/>
+  <text class="label" x="50" y="441">LINKED PRIVATE DNS</text>
+  <text class="net" x="310" y="441">privatelink.azurecr.io</text>
+  <path d="M610 421v28" stroke="#46718d" stroke-width="2"/>
+  <text class="net" x="657" y="441">privatelink.vaultcore.azure.net</text>
+</svg>
