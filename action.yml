@@ -8,7 +8,20 @@ inputs:
   plan-json:
     description: Path to a Terraform show -json plan on this runner
     required: true
+  baseline-json:
+    description: Optional path to a trusted earlier plan in Terraform show -json format
+    required: false
+    default: ""
 outputs:
+  new-violations:
+    description: First observed failures in comparison mode
+    value: ${{ steps.gate.outputs.new-violations }}
+  fixed:
+    description: Confirmed fixes in comparison mode
+    value: ${{ steps.gate.outputs.fixed }}
+  review-items:
+    description: Items needing review in comparison mode
+    value: ${{ steps.gate.outputs.review-items }}
   verdict:
     description: PASS, BLOCK, REVIEW or INVALID
     value: ${{ steps.gate.outputs.verdict }}
@@ -24,6 +37,7 @@ runs:
     - id: gate
       shell: bash
       env:
+        REVIEW_BASELINE_PATH: ${{ inputs.baseline-json }}
         REVIEW_PLAN_PATH: ${{ inputs.plan-json }}
         ACTION_DIRECTORY: ${{ github.action_path }}
       run: node "$ACTION_DIRECTORY/review/action.mjs"

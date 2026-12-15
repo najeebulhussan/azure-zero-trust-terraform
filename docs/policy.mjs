@@ -87,7 +87,7 @@ function sshRule(rule) {
   return sources.length === 1 && privateHost(sources[0]) ? "ok" : "bad";
 }
 
-function inspect(type, obj, mask) {
+export function inspect(type, obj, mask) {
   if (Object.hasOwn(controls, type))
     return controls[type].map(({ id, field, wanted, fix }) => {
       const value = obj[field];
@@ -149,6 +149,10 @@ const actions = new Set([
   "create,forget",
 ]);
 
+export function supports(resource) {
+  return resource.mode === "managed" && supported.has(resource.type);
+}
+
 export function review(plan) {
   if (
     !isRecord(plan) ||
@@ -178,7 +182,7 @@ export function review(plan) {
       !Array.isArray(r.change.actions)
     )
       invalid();
-    if (r.mode !== "managed" || !supported.has(r.type)) {
+    if (!supports(r)) {
       skipped++;
       return;
     }

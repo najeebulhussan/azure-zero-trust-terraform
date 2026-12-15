@@ -40,6 +40,7 @@ jobs:
           node-version: 24
           package-manager-cache: false
       - run: node --test tests/*.test.mjs
+      - run: node review/build-demo.mjs --check
       - name: Check the default AzureRM mock plan against the local gate
         shell: bash
         run: |
@@ -49,6 +50,7 @@ jobs:
         run: |
           npm ci --prefix tests/browser --ignore-scripts --no-audit --no-fund
           node tests/browser/play.mjs
+          node tests/browser/compare.mjs
       - name: Generate a synthetic passing plan for the composite action
         run: node review/sample.mjs pass > "$RUNNER_TEMP/sample plan.json"
       - uses: ./
@@ -60,3 +62,23 @@ jobs:
           test "${{ steps.local-review.outputs.verdict }}" = "PASS"
           test "${{ steps.local-review.outputs.covered }}" = "1"
           test "${{ steps.local-review.outputs.violations }}" = "0"
+      - name: Generate synthetic comparison inputs
+        run: |
+          node --input-type=module <<'JS'
+          import {writeFileSync} from "node:fs";
+          import {examplePlans} from "./review/examples.mjs";
+          const {baseline,clean}=examplePlans();
+          for (const [key,plan] of Object.entries({baseline,clean}))
+            writeFileSync(process.env.RUNNER_TEMP+"/"+key+".json",JSON.stringify(plan));
+          JS
+      - uses: ./
+        id: compare
+        with:
+          baseline-json: ${{ runner.temp }}/baseline.json
+          plan-json: ${{ runner.temp }}/clean.json
+      - name: Verify comparison outputs
+        run: |
+          test "${{ steps.compare.outputs.verdict }}" = "PASS"
+          test "${{ steps.compare.outputs.new-violations }}" = "0"
+          test "${{ steps.compare.outputs.fixed }}" = "3"
+          test "${{ steps.compare.outputs.review-items }}" = "0"

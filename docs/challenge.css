@@ -765,3 +765,10 @@ dialog li + li {
     scroll-behavior: auto !important;
   }
 }
+
+.compareLink a {
+  display: inline-block;
+  color: var(--blue);
+  font-weight: 700;
+  padding-bottom: 18px;
+}
